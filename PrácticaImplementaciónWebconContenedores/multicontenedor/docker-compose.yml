@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  # Servicio 1: La aplicación web (Apache + PHP)
+  web:
+    build: ./php
+    container_name: app-web-usuarios
+    ports:
+      - "8081:80"
+    volumes:
+      - ../src:/var/www/html
+    environment:
+      # Variables que leerá db.php
+      - DB_HOST=db
+      - DB_USER=user
+      - DB_PASS=userpass
+      - DB_NAME=taller_redes  # <-- AJUSTE AQUÍ
+    depends_on:
+      - db
+
+  # Servicio 2: La base de datos (MySQL)
+  db:
+    image: mysql:8.0
+    container_name: app-db-usuarios
+    restart: always
+    environment:
+      MYSQL_DATABASE: taller_redes # <-- AJUSTE AQUÍ
+      MYSQL_USER: user
+      MYSQL_PASSWORD: userpass
+      MYSQL_ROOT_PASSWORD: rootsecret
+    volumes:
+      # Monta el NUEVO schema.sql
+      - ../schema.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_data_usuarios:/var/lib/mysql
+
+volumes:
+  db_data_usuarios:
